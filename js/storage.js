@@ -1,4 +1,4 @@
-const DEV_MODE = true;//Flip to false before final merge/submission
+const DEV_MODE = true;
 const SETTINGS_KEY ="aimTrainer_settings";
 
 const devSection=document.getElementById("dev-controls");
@@ -47,58 +47,33 @@ function writeArray(key, data) {
     localStorage.setItem(key, JSON.stringify(data));
 }
 
-function createSessionRecord({username, mode, difficulty, hits, misses, durationSec}) {
-    const totalShots = hits + misses;
-    const accuracy = totalShots > 0 ? Number(((hits / totalShots) * 100) .toFixed (1)) : 0;
-    const avgReactionMs = hits > 0 ? Math.round((durationSec * 1000) / hits) : 0;
-    const score = Math.round( hits * 100 *(accuracy / 100));
+function renderAllStats(latestSession, history = readArray(HISTORY_KEY), leaderboard = readArray(LEADERBOARD_KEY)) {
+  const summaryEl = document.getElementById("results-summary");
+  const bestEl = document.getElementById("personal-best-box");
+  const lbEl = document.getElementById("leaderboard-list");
+  const historyEl = document.getElementById("session-history-list");
 
-    return {
-        id: Date.now(),
-        username: username || "Player 1",
-        mode,
-        difficulty,
-        hits,
-        misses,
-        accuracy,
-        avgReactionMs,
-        score,
-        playedAt: new Date(). toLocaleString()
-    };
-}
+  if (latestSession && summaryEl) {
+    summaryEl.textContent = `${latestSession.username} (${latestSession.mode} / ${latestSession.difficulty}) — Score: ${latestSession.score ?? 0}, Acc: ${latestSession.accuracy ?? 0}%`;
+  }
 
-function recordSession(session) {
-    const history = readArray(HISTORY_KEY);
-    history.unshift(session);
-    writeArray(HISTORY_KEY, history.slice(0 , 20)); // keep latest 20 sessions
+  if (bestEl) {
+    bestEl.innerHTML = leaderboard.length
+      ? `<div class="stat-row">Top Score: ${leaderboard[0].username} — ${leaderboard[0].score} pts (${leaderboard[0].accuracy}% acc)</div>`
+      : `<div>No personal best recorded yet.</div>`;
+  }
 
-    const leaderboard = readArray(LEADERBOARD_KEY);
-    leaderboard.push(session);
-    leaderboard.sort((a, b) => b.score-a.score);
-    writeArray(LEADERBOARD_KEY, leaderboard.slice(0, 10)); // Top 10 scores
+  if (lbEl) {
+    lbEl.innerHTML = leaderboard.length
+      ? leaderboard.map((entry, idx) => `<div class="stat-row">#${idx + 1} ${entry.username} — ${entry.score} pts (${entry.accuracy}% acc)</div>`).join("")
+      : `<div>No scores yet.</div>`;
+  }
 
-    renderAllStats(session, history, leaderboard);
-}
-function renderAllStats(latestSession, history =readArray(HISTORY_KEY), leaderboard =readArray(LEADERBOARD_KEY)) {
-    const summaryEl =document.getElementById("results-summary");
-    const bestEl =document.getElementById("personal-best-box");
-    const lbEl =document.getElementById("leaderboard-list");
-    const historyEl =document.getElementById("session-history-list");
-
-    if(latestSession && summaryEl)  {
-        summaryEl.textContent = '${latestSession.username} (${latestSession.mode} / ${latestSession.difficulty})-Score: ${latestSession.score} | Accuracy: ${latestSession.accuracy}% | Avg Time/Hit: ${latestSession.avgReactionMs} ms';
-    }
-    
-    if(bestEl) {
-        lbEl.innerHTML =leaderboard.length
-        ? leaderboard.map((entry, idx) => `<div>#${entry.username}-${entry.score} pts (${entry.accuracy}%)</div>`).join("")
-        : "<div>No scores yet.</div>";
-    }
-    if (historyEl) {
-        historyEl.innerHTML = history.length
-        ? history.map((item) => `<div>${item.username}: ${item.score} pts. ${item.accuracy}% acc. ${item.mode} (${ item.difficulty})</div>`).join("")
-        :`<div>No session history yet.</div>`;
-    }
+  if (historyEl) {
+    historyEl.innerHTML = history.length
+      ? history.map((item) => `<div class="stat-row">${item.username}: ${item.score ?? 0} pts, ${item.accuracy ?? 0}% acc, ${item.mode} (${item.difficulty})</div>`).join("")
+      : `<div>No session history yet.</div>`;
+  }
 }
 function triggerMissFlash() {
     const flashTarget = document.getElementById("game-arena") || document.body;
@@ -111,26 +86,26 @@ function triggerMissFlash() {
     }, 250);
 }
 function recordSession(session) {
-    const history = readArray(HISTORY_KEY);
-    history.unshift(session);
-    const trimmedHistory = history.slice(0, 20);
-    writeArray(HISTORY_KEY, trimmedHistory);
+  const history = readArray(HISTORY_KEY);
+  history.unshift(session);
+  const trimmedHistory = history.slice(0, 20);
+  writeArray(HISTORY_KEY, trimmedHistory);
 
-    const leaderboard = readArray(LEADERBOARD_KEY);
-    const previousBest = leaderboard.length > 0 ? leaderboard[0].score : 0;
+  const leaderboard = readArray(LEADERBOARD_KEY);
+  const previousBest = leaderboard.length > 0 ? (leaderboard[0].score ?? 0) : 0;
+  const sessionScore = session.score ?? 0;
 
-    leaderboard.push(session);
-    leaderboard.sort((a, b) => b.score - a.score);
-    const topLeaderboard = leaderboard.slice(0, 10);
-    writeArray(LEADERBOARD_KEY, topLeaderboard);
+  leaderboard.push({ ...session, score: sessionScore });
+  leaderboard.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+  const topLeaderboard = leaderboard.slice(0, 10);
+  writeArray(LEADERBOARD_KEY, topLeaderboard);
 
-    if (typeof AudioFX !== "undefined" && session.score > previousBest && session.score > 0) {
-        AudioFX.playPersonalBest();
-    }
+  if (typeof AudioFX !== "undefined" && sessionScore > previousBest && sessionScore > 0) {
+    AudioFX.playPersonalBest();
+  }
 
-    renderAllStats(session, trimmedHistory, topLeaderboard);
+  renderAllStats(session, trimmedHistory, topLeaderboard);
 }
-
 if (DEV_MODE) {
     const testHitBtn=document.getElementById("test-hit-btn");
     if (testHitBtn) {
@@ -151,8 +126,8 @@ if (DEV_MODE) {
             const username =document.getElementById("username-input")?.value.trim() || "Player 1";
             const mode =document.getElementById("mode-select")?. value || "takeout";
             const difficulty =document.getElementById("difficulty-select")?.valu || "normal";
-            const hits = Math.floor(Math.random() * 20) + 10; // 10–29 hits
-        const misses = Math.floor(Math.random() * 6);   // 0–5 misses
+            const hits = Math.floor(Math.random() * 20) + 10; 
+        const misses = Math.floor(Math.random() * 6);   
         const durationSec = 15;
 
             const sample = createSessionRecord({
@@ -193,8 +168,132 @@ if (DEV_MODE) {
     loadSettings();
     renderAllStats(null);
 });
+const RECORDS_KEY = "aimTrainer_personalBests";
 
-// js/audio.js - Lightweight Web Audio API synthesizer for Aim Trainer
+function createSessionRecord({
+  username,
+  mode,
+  difficulty,
+  hits = 0,
+  misses = 0,
+  completionTime = 0,
+  durationSec = null,
+  accuracy = null,
+  avgTimePerTarget = null,
+}) {
+  const safeHits = Math.max(0, Number(hits) || 0);
+  const safeMisses = Math.max(0, Number(misses) || 0);
+  const totalShots = safeHits + safeMisses;
+  const timeSec = Math.max(0, Number(completionTime ?? durationSec ?? 0) || 0);
+
+  const computedAccuracy =
+    accuracy !== null && accuracy !== undefined
+      ? Number(Number(accuracy).toFixed(1))
+      : totalShots > 0
+      ? Number(((safeHits / totalShots) * 100).toFixed(1))
+      : 0;
+
+  const computedAvgTime =
+    avgTimePerTarget !== null && avgTimePerTarget !== undefined
+      ? Number(Number(avgTimePerTarget).toFixed(3))
+      : safeHits > 0
+      ? Number((timeSec / safeHits).toFixed(3))
+      : 0;
+
+  const currentSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+  const cleanUsername =
+    (username && String(username).trim()) ||
+    document.getElementById("username-input")?.value.trim() ||
+    currentSettings.username ||
+    "Player 1";
+    const score = Math.round(safeHits * 100 * (computedAccuracy / 100));
+
+return {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    username: cleanUsername,
+    mode: mode || document.getElementById("mode-select")?.value || "takeout",
+    difficulty:
+      difficulty || document.getElementById("difficulty-select")?.value || "normal",
+    hits: safeHits,
+    misses: safeMisses,
+    accuracy: computedAccuracy,
+    score,
+    completionTime: Number(timeSec.toFixed(2)),
+    avgTimePerTarget: computedAvgTime,
+    timestamp: Date.now(),
+  };
+}
+
+function readRecords() {
+  const raw = localStorage.getItem(RECORDS_KEY);
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeRecords(records) {
+  localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+}
+
+function isBetterRecord(candidate, currentBest) {
+  if (!currentBest) return true;
+
+  if (candidate.mode === "takeout" || candidate.mode === "take-out") {
+    if (candidate.completionTime !== currentBest.completionTime) {
+      return candidate.completionTime < currentBest.completionTime;
+    }
+    return candidate.accuracy > currentBest.accuracy;
+  }
+
+  if (candidate.hits !== currentBest.hits) {
+    return candidate.hits > currentBest.hits;
+  }
+  return candidate.accuracy > currentBest.accuracy;
+}
+
+function updatePersonalBest(record) {
+  const records = readRecords();
+  const key = `${record.mode}_${record.difficulty}`;
+  const existing = records[key] || null;
+  const isNewBest = isBetterRecord(record, existing);
+
+  if (isNewBest) {
+    records[key] = {
+      username: record.username,
+      mode: record.mode,
+      difficulty: record.difficulty,
+      hits: record.hits,
+      misses: record.misses,
+      accuracy: record.accuracy,
+      completionTime: record.completionTime,
+      avgTimePerTarget: record.avgTimePerTarget,
+      timestamp: record.timestamp,
+    };
+    writeRecords(records);
+  }
+
+  return { isNewBest, best: records[key] };
+}
+
+function sortLeaderboard(entries) {
+  return [...entries].sort((a, b) => {
+    const aIsTakeOut = a.mode === "takeout" || a.mode === "take-out";
+    const bIsTakeOut = b.mode === "takeout" || b.mode === "take-out";
+
+    if (aIsTakeOut && bIsTakeOut) {
+      if (a.completionTime !== b.completionTime) return a.completionTime - b.completionTime;
+      return b.accuracy - a.accuracy;
+    }
+    if (b.hits !== a.hits) return b.hits - a.hits;
+});
+}
+
+
+
 const AudioFX = (() => {
     let ctx = null;
 

@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-</html>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Aim Trainer-Stats & Results</title>
@@ -10,7 +9,7 @@
     <main class="container">
         <h1>Aim Trainer</h1>
 
-        <!--Player settings bar(persisted in localStorage)-->
+       
         <section class="card">
             <h2>Player Setup</h2>
             <label>
@@ -28,33 +27,52 @@
                             Difficulty:
                             <select id="difficulty-select">
                                 <option value="easy">Easy</option>
-                                <option value="normal"> selected>Normal</option>
+                                <option value="normal">Normal</option>
                                 <option value="hard">Hard</option>
                                 </select>
                                 </label>
                                 <button id="save-settings-btn" type="button">Save Settings</button>
+                                <label>
+                                <input type="checkbox" id="sound-toggle" checked />
+                                 Sound Effects
+                                </label>
                                 </section>
 
-                                <!--Temporary test control -->
-                                <section class="card">
-                                    <h2>Member 3 Test Controls</h2>
+
+                                
+                                <section id="dev-controls" class="card">
+                                    <h2>Test Controls</h2>
                                     <button id="test-hit-btn" type="button">Test Hit Sound & Pop</button>
                                     <button id="test-miss-btn" type="button">Test Miss Sound & Flash</button>
                                     <button id="sim-session-btn" type="button">Simulate Completed Session</button>
                                     <button id="clear-data-btn" type="button">Clear Saved Data</button>
                                     </section>
 
-                                    <!--Results & Stats-->
+                                    
                                     <section id="results-screen" class="card">
                                         <h2>Session Results</h2>
                                         <div id="results-summary">No session recorded yet.</div>
                                         <div id="personal-best-box"></div>
                                         </section>
 
-                                        <!--Leaderboard & History-->
+                                        
                                         <section class="card">
                                             <h2>Leaderboard</h2>
+                                           <div>
+                                           <select id="leaderboard-mode-filter">
+                                           <option value="all">All Modes</option>
+                                           <option value="takeout">Take-Out</option>
+                                           <option value="agility">Agility</option>
+                                           </select>
+                                           <select id="leaderboard-diff-filter">
+                                           <option value="all">All Difficulties</option>
+                                           <option value="easy">Easy</option>
+                                           <option value="normal">Normal</option>
+                                           <option value="hard">Hard</option>
+                                        </select>
+                                        </div>
                                             <div id="leaderboard-list"></div>
+
 
                                             <h2>Session History</h2>
                                             <div id="session-history-list"></div>

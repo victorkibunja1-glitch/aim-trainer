@@ -3,7 +3,7 @@
 }
 
 body{
-    font-family: system-ui, -appe-system, sans-serif;
+    font-family: system-ui, -apple-system, sans-serif;
     background: #0f172a;
     color: #f8fafc;
     margin: 0;
@@ -21,7 +21,7 @@ body{
     background: #1e293b;
     border: 1px solid #334155;
     border-radius: 10px;
-    padding: 16xp 20px;
+    padding: 16px 20px;
 }
 
 label{
@@ -51,7 +51,7 @@ button{
 button:hover{
     background: #1d4ed8;
 }
-/* Visual missv feedback */
+
 body.miss-flash{
     box-shadow: inset 0 0 0 6px #ef4444;
 }
